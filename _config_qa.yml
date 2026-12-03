@@ -1,0 +1,6 @@
+# QA overrides, layered on top of _config.yml for builds of the qa branch:
+#   jekyll build --config _config.yml,_config_qa.yml
+# Only the keys listed here change; everything else comes from _config.yml.
+# baseurl stays "" (inherited) because the preview is served at the root of its own subdomain.
+
+url: "https://dev.teambroncobots.com"
