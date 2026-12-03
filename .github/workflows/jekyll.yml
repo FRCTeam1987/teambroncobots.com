@@ -72,6 +72,8 @@ jobs:
         jekyll_src: './'
         build_dir: _site
         build_only: true
+        # On qa pushes, layer _config_qa.yml on top of _config.yml (sets url to dev.teambroncobots.com)
+        jekyll_build_options: ${{ (github.ref == 'refs/heads/qa' && github.event_name != 'pull_request') && '--config _config.yml,_config_qa.yml' || '' }}
 
     - name: Create CNAME file (prod)
       run: |
@@ -95,18 +97,18 @@ jobs:
         sudo chown -R $USER:$USER _site
         touch _site/CNAME
         echo dev.teambroncobots.com >> '_site/CNAME'
+        # Keep search engines from indexing the preview
+        printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
         tree _site
       shell: bash
       if: github.ref == 'refs/heads/qa' && github.event_name != 'pull_request'
 
     - name: Deploy (qa) 🚀
-      uses: milanmk/actions-file-deployer@master
+      uses: peaceiris/actions-gh-pages@v4
       with:
-        remote-protocol: 'sftp'
-        remote-host: 'dev.teambroncobots.com'
-        remote-user: 'cecgri'
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-        local-path: './_site'
-        remote-path: '/home/cecgri/dev.teambroncobots.com'
-        sync: 'full'
+        deploy_key: ${{ secrets.QA_DEPLOY_KEY }}
+        external_repository: FRCTeam1987/teambroncobots.com-dev
+        publish_branch: gh-pages
+        publish_dir: ./_site
+        force_orphan: true    # keep only the latest build
       if: github.ref == 'refs/heads/qa' && github.event_name != 'pull_request'
